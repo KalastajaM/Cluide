@@ -235,7 +235,7 @@ For a transfer, pause the old schedule and confirm no run is in flight, test the
 
 ### Option A: Cowork Scheduled Tasks
 
-Cowork's scheduled tasks are a built-in feature: they run on a schedule **independently of any open Claude session** — no session needed, no manual trigger. On Pro, Max and Ultra, and on Team or Enterprise where the organisation has cloud sessions on, they run cloud-side, so they fire with your computer asleep or off: new scheduled tasks run in the cloud, and only scheduled tasks that already ran on your computer before the move keep running there. Enterprise has cloud sessions off by default, and the HIPAA configuration has none, so there tasks still run on the computer and need it awake ([Team and Enterprise](https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans); [Cowork on web, desktop and mobile](https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile), checked 2026-10-15). A cloud run that reads or writes a local folder still needs the desktop app open and online when it fires; with the app closed the run goes ahead but cannot reach your files, so put the bridge guard ([Guide 25](./25_PROJECT_INSTRUCTION_LAYERS.md), pattern 4) in such a task's prompt. When the model is unreachable a run is retried automatically after 5, 15 and 30 minutes. The task form also carries a 1M-context model row for tasks that need one. This is the proper approach for daily digests, automated monitoring tasks, and anything that should run reliably on a fixed schedule.
+Cowork's scheduled tasks are a built-in feature: they run on a schedule **independently of any open Claude session** — no session needed, no manual trigger. On Pro, Max and Ultra, and on Team or Enterprise where the organisation has cloud sessions on, they run cloud-side, so they fire with your computer asleep or off: new scheduled tasks run in the cloud, and only scheduled tasks that already ran on your computer before the move keep running there. Enterprise has cloud sessions off by default, and the HIPAA configuration has none, so there tasks still run on the computer and need it awake ([Team and Enterprise](https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans); [Cowork on web, desktop and mobile](https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile), checked 2026-10-15). A cloud run that reads or writes a local folder still needs the desktop app open and online when it fires; with the app closed the run goes ahead but cannot reach your files, so put the bridge guard ([Guide 25](./25_PROJECT_INSTRUCTION_LAYERS.md), pattern 4) in such a task's prompt. When the model is unreachable a run is retried automatically after 5, 15 and 30 minutes. The task form also carries a 1M-context model row for tasks that need one. In third-party-provider deployments of the desktop app, a scheduled Cowork task now stops at 10,000 turns instead of 100 (2026-11-19), so a task stuck in a loop can spend far more tokens before it ends; there the token ceiling `inferenceMaxTokensPerWindow` with `inferenceTokenWindowHours` stops it, though cached tokens do not count toward it ([desktop changelog](https://claude.com/docs/cowork/changelog), checked 2026-12-05). This is the proper approach for daily digests, automated monitoring tasks, and anything that should run reliably on a fixed schedule.
 
 **To set up a scheduled task, just ask the assistant in natural language:**
 > "Run this task every weekday at 7am."
@@ -246,9 +246,9 @@ This approach avoids the main problem with SessionStart hooks: tasks running mul
 
 ---
 
-### Option B: Claude Code Routines (cloud, for repo-attached automation)
+### Option B: Claude Code cloud scheduled tasks (formerly Routines; cloud, for repo-attached automation)
 
-Routines are Claude Code's own cloud scheduled tasks, set up on the web. They run on Anthropic's infrastructure with no local machine involved, and can be triggered by a schedule, a GitHub event, or an API call. The minimum interval is one hour. Reach for these when the work belongs to a repository rather than to a Cowork project — a nightly check on a branch, a response to a pull request.
+Cloud scheduled tasks are Claude Code's own scheduled tasks: called Routines until v2.1.332, and `/routines` still works as an alias of `/schedule`. Create them at claude.ai/code/routines, in the desktop app's Code tab, or with `/schedule` in the CLI; all three write to the same account. They run on Anthropic's infrastructure (or an organisation's self-hosted environment) with no local machine involved, and can be triggered by a schedule, a GitHub event, or an API call. Since v2.1.334 the web dialog's frequency menu also offers One-time and Custom (one run at a set time, or a cron expression); one-off runs existed before that. Expressions that run more often than once an hour are rejected ([cloud scheduled tasks](https://code.claude.com/docs/en/routines), checked 2026-12-05). Reach for these when the work belongs to a repository rather than to a Cowork project — a nightly check on a branch, a response to a pull request.
 
 ---
 
@@ -257,6 +257,8 @@ Routines are Claude Code's own cloud scheduled tasks, set up on the web. They ru
 ### Option C: Claude Code `/loop` (session-scoped, for work you are watching)
 
 `/loop` sets up a recurring task inside the current CLI session: `/loop 5m <prompt>` for a fixed interval, `/loop <prompt>` to let Claude pace itself, `/loop` alone for the built-in maintenance prompt (replaceable via `.claude/loop.md`). It dies with the session, so it is the wrong tool for a daily digest and the right one for "keep checking this while I work".
+
+**Skills in unattended runs (Options B and C).** Since v2.1.325, Claude Code's scheduled tasks and `/loop` ask before running a skill that declares `allowed-tools` or hooks — a prompt nobody answers in an unattended run. Add `Skill(name)` to `permissions.allow` for each such skill the task uses ([changelog](https://code.claude.com/docs/en/changelog), checked 2026-12-05; rule syntax in [Guide 03](./03_SKILLS.md)).
 
 ---
 
@@ -292,8 +294,14 @@ Hooks are shell commands that fire automatically in response to Claude Code even
 - **PreToolUse** — fires before a tool runs. Useful for validation or logging. Unlike CLAUDE.md instructions (guidance Claude can overlook), a PreToolUse hook is an enforcement layer — it can hard-block a tool call.
 - **PostToolUse** — fires after a tool completes. Useful for follow-up actions (e.g., after a file write, trigger a view regeneration). Since Claude Code v2.1.319 it also runs, with up to 10 seconds to finish, for a tool call that completes after a new message has interrupted the turn.
 - **PostToolUseFailure** — fires when a tool call fails. Useful for logging what actually breaks in autonomous runs.
+- **PostToolBatch** — fires once a batch of parallel tool calls has resolved, before the next model call, and can stop the loop there.
+- **PermissionDenied** — fires when auto mode denies a tool call. Returning `retry: true` tells the model it may try the call again.
 - **UserPromptSubmit** — fires when a prompt is submitted, before the assistant processes it. Useful for injecting context or validating input.
+- **UserPromptExpansion** — fires when a typed command expands into a prompt, before it reaches the assistant, and can block the expansion.
+- **PreSkillShellCommand** — fires before a skill's injected shell command runs as the skill loads, and can block it (v2.1.332).
 - **Stop** — fires when the assistant ends a response. A Stop hook can return `additionalContext`, which pushes text back into the session rather than only blocking or logging.
+- **StopFailure** — fires instead when the turn ends on an API error such as a rate limit or an authentication failure. Log it in unattended runs, where nobody sees the error.
+- **Interrupt** — fires when a turn is interrupted and says whether a person, another session or the system stopped it (v2.1.335, per the changelog; the hooks reference does not list it yet).
 - **SubagentStart / SubagentStop** — fire around each delegated subagent. Useful for tracking fan-out cost and for logging what workers returned.
 - **SessionEnd** — fires when a session closes. Useful for cleanup or end-of-session logging.
 - **Setup** — fires for `claude -p --init` and `--maintenance` runs, which is where scheduled and headless work starts.
@@ -307,7 +315,7 @@ Hooks are shell commands that fire automatically in response to Claude Code even
 - The `matcher` field filters by context. Leave it empty (`""`) to fire on every start, resume, `/clear`, compaction and fork.
 - For git pre-session snapshots, the hook approach is the right fit. See [Guide 11 — Git Integration](./11_GIT_INTEGRATION.md).
 
-For the full hooks reference: [Claude Code documentation on hooks](https://code.claude.com/docs/en/hooks).
+For the full hooks reference: [Claude Code documentation on hooks](https://code.claude.com/docs/en/hooks) (checked 2026-12-05); events newer than the reference are in the [changelog](https://code.claude.com/docs/en/changelog).
 
 ---
 

@@ -26,6 +26,8 @@ This guide is about pushing both failure modes back into the shared policy layer
 
 It is not a software-engineering guide. No stack recommendations, no test framework advice, no architecture opinions. Use whatever you want — vanilla JS, Python, a single Bash script. What this guide covers is the *assistant-facing layer*: what to put in the shared policy, how to structure the iteration loop, what MCP tools to use for verification, and how to keep the permission surface tight. Everything here applies whether your helper app is 200 lines or 20,000.
 
+Before building one, check whether you need a local app at all. If the tool is a single page over data Claude already reaches through connectors, a Claude artifact may do: since 2026-11-24 an artifact can be installed as a desktop app on Mac or Windows with its own icon and window (beta; [install artifacts as apps](https://claude.com/changelog/install-claude-artifacts-as-apps), checked 2026-12-05). [Guide 19](./19_OUTPUT_FORMATTING.md) covers what artifacts persist and share. Local files, your own tests and anything Codex must build still call for the patterns below.
+
 It is also not a guide for anything larger. If the tool grows a second user, an auth system, or a production deployment, stop treating it as a helper app — it needs real engineering discipline. Cluide does not teach that discipline, but [Guide 36](./36_MULTI_SESSION_APPS.md) covers the assistant-facing layer of that stage.
 
 ---
