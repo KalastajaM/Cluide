@@ -1,19 +1,19 @@
 # 25 — Project Instruction Layers
 
-> A project needs an identity, instructions available before sources are read, and an authored policy. These layers differ across Cowork, ChatGPT projects and Codex. Keep the shared contract versioned and verify each native entry point; a mirror records configuration but does not apply it. Google surfaces (Antigravity and the Gemini app) follow the same principle; their mechanisms are listed in [Guide 35 §9](./35_DUAL_PLATFORM_PROJECTS.md#9-platform-facts), documented and not yet tested.
+> A project needs an identity, instructions available before sources are read, and an authored policy. These layers differ across classic Claude projects, Claude projects with a Project coordinator, ChatGPT projects and Codex. Keep the shared contract versioned and verify each native entry point; a mirror records configuration but does not apply it. Google surfaces (Antigravity and the Gemini app) follow the same principle; their mechanisms are listed in [Guide 35 §9](./35_DUAL_PLATFORM_PROJECTS.md#9-platform-facts), documented and not yet tested.
 
 ## The three layers
 
-| Layer | Cowork / conversational Claude | ChatGPT uploaded-source project | Codex repository session |
-|---|---|---|---|
-| Identity | Native project name/description where exposed | Native project identity and project instructions | Selected repository/workspace and task |
-| Bootstrap | Project instructions request the accessible policy | Project instructions name the uploaded/connected policy revision | Native `AGENTS.md` discovery; inspect overrides |
-| Authored policy | Shared `AGENTS.md` via `CLAUDE.md` adapter or explicit source read | Authored policy supplied as a project source; refresh manually | Shared root `AGENTS.md` and scoped descendant instructions |
-| Native continuity | Platform's own memory, sessions and settings | Platform's own memory, chats and source access | Runtime-local state and settings |
+| Layer | Classic Claude project (chat / Cowork) | Claude project with a coordinator | ChatGPT uploaded-source project | Codex repository session |
+|---|---|---|---|---|
+| Identity | Project name and description | Name, icon and one-line goal; no description | Native project identity and project instructions | Selected repository/workspace and task |
+| Bootstrap | Project instructions request the accessible policy | Project instructions (up to 16,000 characters), sent to the coordinator and every new thread | Project instructions name the uploaded/connected policy revision | Native `AGENTS.md` discovery; inspect overrides |
+| Authored policy | Shared `AGENTS.md` via `CLAUDE.md` adapter in a connected folder, or explicit source read | Repository `CLAUDE.md` importing `AGENTS.md`, loaded by every cloud thread; uploaded files are copies | Authored policy supplied as a project source; refresh manually | Shared root `AGENTS.md` and scoped descendant instructions |
+| Native continuity | Account and project memory, chats and settings | Claude-written project memory, threads, cloud environment | Platform's own memory, chats and source access | Runtime-local state and settings |
 
 The invariant is one authored policy, not one universal loader. App fields can provide a bootstrap when files are unavailable; repository files provide reviewable history. Never assume a project description is injected into another product's prompt or that every app has the same fields.
 
-The shared examples below use `AGENTS.md`; a Claude-only project can substitute its canonical `CLAUDE.md`. The folder-bridge example is Cowork-specific. For ChatGPT, use its project instructions and accessible sources; for Codex, use the native instruction chain. See [Guide 01](./01_PROJECT_INSTRUCTIONS.md) for the contract's contents and [Guide 35](./35_DUAL_PLATFORM_PROJECTS.md) for current product facts. Official loading/source documentation checked 2026-09-14: [OpenAI projects](https://learn.chatgpt.com/docs/projects), [Codex instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Claude memory and instructions](https://code.claude.com/docs/en/memory).
+The shared examples below use `AGENTS.md`; a Claude-only project can substitute its canonical `CLAUDE.md`. The folder-bridge example is Cowork-specific, and projects with a coordinator have [their own section](#projects-with-a-coordinator). For ChatGPT, use its project instructions and accessible sources; for Codex, use the native instruction chain. See [Guide 01](./01_PROJECT_INSTRUCTIONS.md) for the contract's contents and [Guide 35](./35_DUAL_PLATFORM_PROJECTS.md) for current product facts. Official loading/source documentation checked 2026-09-14: [OpenAI projects](https://learn.chatgpt.com/docs/projects), [Codex instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Claude memory and instructions](https://code.claude.com/docs/en/memory).
 
 ---
 
@@ -30,6 +30,8 @@ A good description:
 - fits the actual field limit shown by the current product; do not copy a Cowork character limit into ChatGPT or Codex guidance.
 
 The failure mode to guard against: a wrong description (stale after the project's purpose shifted, or accidentally pasted from another project) can supply a stale project identity, and because the field is unversioned nothing in git will ever show it changed. Three fixes, cheapest first: a periodic scan of the project list; the settings mirror below, which puts a checkable copy in the project's `PLATFORM_SETUP.md`; and an audit that reads the field directly (see *Reading the app-side fields*) — the only one that catches a description you never look at.
+
+A project with a Project coordinator has no description field. Project settings > General holds a name, an icon and a one-line goal instead ([Project settings reference](https://code.claude.com/docs/en/claude-projects#project-settings-reference), checked 2026-12-05). The same rules apply to the goal: what the project does, not how; the concrete entities; unique; no rules. The documentation does not say whether the goal reaches threads, so treat it as identity and put anything a thread must know in the instructions.
 
 ## The project instructions field
 
@@ -60,6 +62,8 @@ Use a supported UI or tool to apply changes. Afterward, read back the actual fie
 
 This is the strongest pattern: it makes the folder layer load-bearing while using the app layer to request loading, with a fresh-session check to verify it.
 
+In a project with a coordinator the same guard goes in the project instructions, which reach the coordinator and every new thread. Name the repository that holds `AGENTS.md`, and replace "required folders" with the repositories and uploaded files the work needs; the [section below](#projects-with-a-coordinator) has an adapted text.
+
 **2. Pointer + hard rules** — the default for working projects:
 
 > [Two or three sentences: what the project is, where the full context lives.] Full context in AGENTS.md — read it before any work here. Draft and plan only: never sign, pay, file, or send on my behalf without my explicit go-ahead.
@@ -81,6 +85,8 @@ This rule belongs in the instructions field specifically, not AGENTS.md. When th
 The three clauses fail at different moments on purpose. The first fails in seconds instead of after the work. The second closes a false-done: producing a file is not delivering it, and the tool that performs the write reports whether it landed, so this is checkable rather than assumed. A tool's own success report has not always been enough: before Claude Code v2.1.300 the ordinary Write and Edit tools in a Cowork cloud session could report success for a path on your computer when the file never arrived ([changelog](https://code.claude.com/docs/en/changelog)). Listing the folder after the write is the confirmation that cannot be fooled that way. The third converts a silent drop into a named list you can act on. A retry only helps if the desktop reconnects during the session; when it does not, the `UNCOMMITTED` list is what makes the loss recoverable instead of invisible.
 
 On Pro, Max and Ultra the bridge is now in the path for every session that touches a local folder, so treat this guard as the default for any project whose output lands in a connected folder, not as a special case. Where your organisation still offers sessions on your computer (Team and Enterprise local mode, including the HIPAA configuration), a task that mostly reads and writes files in one local folder can run there instead, with no bridge in the path at all. Where it runs is chosen when it starts, so that is a decision to make up front rather than a recovery step.
+
+In a project with a coordinator, the guard applies to threads that run on your computer through Remote Control and to any session given access to a folder there: such a thread pauses while the computer sleeps and stops if the desktop app or `claude remote-control` quits ([Run a thread on your own computer](https://code.claude.com/docs/en/claude-projects#run-a-thread-on-your-own-computer), checked 2026-12-05). Cloud threads never touch your folder. They work on cloned repositories and uploaded copies and deliver through branches, pull requests or the project's Context tab, so there the check is that the push or the delivered file landed.
 
 **Empty instructions** are acceptable only when the description is accurate, AGENTS.md is strong, and nothing safety-critical depends on the folder being connected. For any project with real-world stakes — money, medical data, legal filings, a live external system — do not leave the field empty: restate the one hard rule there (pattern 2), so a session with a failed or missing mount still has the guardrail.
 
@@ -109,9 +115,39 @@ Fresh-session result: <pass / fail / untested, with evidence>
 
 ## Chat projects (no folder)
 
-Chat and Cowork are merging. Pro, Max and Ultra accounts are moving, gradually, to one Claude experience in which any conversation can do what Cowork does, with no mode to choose and no way back to separate Chat and Cowork options; projects carry over and work in every conversation. Enterprise owners get at least 30 days' notice, and organisations on third-party platforms move on 10 November 2026 at the latest (an admin can opt in earlier with `desktopHome: standard`, or set `off` to turn Chat and Cowork off) ([Claude Cowork and chat are one Claude](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude); [desktop changelog](https://claude.com/docs/cowork/changelog), v2.31226.0; checked 2026-10-15). On an account that has it, whether a project has a connected folder decides which pattern applies, not the tab it was made in.
+Chat and Cowork are merging. Pro, Max and Ultra accounts are moving, gradually, to one Claude experience in which any conversation can do what Cowork does, with no mode to choose and no way back to separate Chat and Cowork options; projects carry over and work in every conversation. The unified experience became generally available on Team on 2026-11-12 and on by default for eligible Enterprise organisations on 2026-11-16 ([changelog](https://claude.com/changelog); [Claude Cowork and chat are one Claude](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude); checked 2026-12-05). The support article no longer gives a date for organisations on third-party platforms; the 10 November 2026 date and the `desktopHome` admin setting recorded on 2026-10-15 ([desktop changelog](https://claude.com/docs/cowork/changelog), v2.31226.0) are *re-verify*. On an account that has it, whether a project has a connected folder decides which pattern applies, not the tab it was made in.
 
 A project without a connected folder can still have uploaded policy sources. The instructions field must bootstrap those sources or carry the compact contract itself. Structure it like a compact project policy: purpose, what to establish before starting, the workflow, conventions, output rules. Headings and short sections work fine inside the field. Keep a copy of the field's text in a versioned location once it grows past a few paragraphs (for example a notes repo, or the mirror-block file of a related folder project) — losing it to an accidental edit is otherwise silent.
+
+## Projects with a coordinator
+
+Claude now has two kinds of project. A **classic project** in chat or Cowork groups conversations and reference files under a description and an instructions field, sometimes with a connected folder; the sections above describe it. A **project with a Project coordinator** (beta) is one long-running conversation in which Claude decides what becomes a thread. Each thread is a separate session: by default a Claude Code cloud session on its own branch, or a session on your own computer through Remote Control. Projects are available at claude.ai/code, in the desktop app and in the mobile app, not in the CLI or IDE extensions ([Projects](https://code.claude.com/docs/en/claude-projects), checked 2026-12-05). Its layers load differently:
+
+| Layer | What receives it | Notes |
+|---|---|---|
+| Project instructions (Project settings > Memory, up to 16,000 characters) | The coordinator and every new thread, cloud or local | A change reaches new threads only, not threads already running |
+| Repository `CLAUDE.md`, `.claude/CLAUDE.md`, `.claude/rules/`; skills, agents and commands under `.claude/` | Every cloud thread, from each repository added to the project | Path-specific rules do not load at start. A repository a thread adds to itself mid-task was not there at start, so neither was its `CLAUDE.md` |
+| `.mcp.json`; hooks, permission rules and `env` in `.claude/settings.json` | No cloud thread | Cloud threads use account connectors, the cloud environment, auto mode and approvals inside the thread. Only a thread on your computer runs local hooks and rules |
+| Project memory | Every cloud thread reads `MEMORY.md` at start | A thread on your computer starts with the instructions but without the memory files |
+| Uploaded files and folders | Readable by cloud threads under `/mnt/project-files` | Copies, not links |
+
+Two consequences. The thin `CLAUDE.md` adapter that imports `AGENTS.md` ([Guide 01](./01_PROJECT_INSTRUCTIONS.md)) does real work here: a cloud thread with the repository attached starts with the shared policy, without an instruction asking for it (one cloud thread was observed resolving the import on 2026-12-05). And a hard rule cannot lean on a repository hook or permission rule, because cloud threads ignore both ([Guide 12](./12_SECURITY.md) §3); restate it in the instructions and rely on in-thread approval.
+
+**Project memory is a third, Claude-written layer.** Claude keeps notes about the project as files with a `MEMORY.md` index, writes them when asked to remember or forget something, and saves coordinator preferences there on its own. You can read the files and delete any except `MEMORY.md` in Project settings > Memory; if memory is off in your claude.ai settings, Claude can neither read nor save it. Do not let it become a second home for rules. A rule that belongs in `AGENTS.md` and is also remembered here has two owners, and they drift (the single-owner principle below). When a correction is really a rule, change `AGENTS.md` and keep memory for working notes. [Guide 04](./04_MEMORY_AND_PROFILE.md#project-memory-in-claude-projects-with-a-coordinator) places it among the other memory stores.
+
+**Claude can change the instructions.** In a classic project the fields are yours to edit. Here you can also ask Claude to change the instructions, so the approval gate is now policy rather than a platform limit. Say in the instructions that Claude proposes a change as exact text and applies it only after your explicit approval in that conversation, then reads the live field back and updates the mirror. The field is still unversioned, so the mirror discipline below is unchanged.
+
+**Preferences are not caps.** A coordinator preference such as "run at most two threads" is kept in project memory and followed, but the documentation says it is not a hard cap. A limit you need worded exactly and applied from the first thread belongs in the instructions.
+
+**Uploads go stale.** An uploaded file is a copy; a change on your computer reaches the project only when you upload it again and choose Replace. An upgraded folder project loses its live folder: in an upgrade observed on 2026-12-05 the connected folder was not copied and stayed on the computer. So the instructions must say where the authoritative policy lives. A repository is the better home, because every cloud thread clones it fresh and loads its `CLAUDE.md`; an uploaded `AGENTS.md` needs a revision record like a ChatGPT source (above).
+
+**What to put in the instructions.** Pattern 1, adapted:
+
+> This project's authoritative policy is AGENTS.md in the <repository> repository. Read it in full before doing anything else; in a cloud thread it may already be loaded through CLAUDE.md, so confirm that it is. Before starting work, name the repositories and uploaded files the task needs and confirm each is present; if one is missing, say what is missing and stop. If AGENTS.md cannot be read, stop and tell me. Never merge, force-push, send, pay or file without my explicit go-ahead in the thread. Change these project instructions only after I have approved the exact text in this conversation.
+
+Add where the work happens (repositories, branch, pull-request naming) if `AGENTS.md` does not already say it. The 16,000-character limit is a ceiling, not a target: everything long or evolving still belongs in `AGENTS.md`.
+
+**Classic projects and the upgrade.** Classic projects keep working. On Team and Enterprise they can still be shared; a project with a coordinator cannot be shared with other members. How a classic project moves depends on the plan. On Team and Enterprise, a classic project stays classic unless its creator upgrades it from its page; the new project gets copies of the instructions, files and memory, an `UPGRADE-NOTES.md` file lists what was skipped, and the original is archived and can be restored; shared and archived projects cannot be upgraded ([Members keep classic projects](https://code.claude.com/docs/en/claude-projects#members-keep-classic-projects), checked 2026-12-05). On Pro, Max and Ultra, Anthropic has started moving existing projects itself, emails anyone who used the project in the last 30 days first, and says instructions, files, full chat history and scheduled tasks come along ([What are projects?](https://support.claude.com/en/articles/9517075-what-are-projects), checked 2026-12-05). The two pages list different things as carried over (memory and an `UPGRADE-NOTES.md` file on one, chat history and scheduled tasks on the other); treat that as unresolved and check the result. In the upgrade observed on 2026-12-05, the classic project's memory arrived under `imported/` in project memory and earlier chats and Cowork tasks were listed and could be continued. After an upgrade, re-run the audit: check the goal (there is no description field), read back the instructions, move any rule in `imported/` memory to `AGENTS.md`, record where the policy now lives, and update the mirror. Rollout dates and plan availability are in [Guide 35 §9](./35_DUAL_PLATFORM_PROJECTS.md#9-platform-facts).
 
 ## Keeping the app-side fields honest
 
@@ -121,7 +157,7 @@ Because the fields are unversioned, the folder needs a record of them:
 
 - **Settings mirror.** Keep the current text of both fields verbatim in the project folder — in the *Applied settings and sources* table in `PLATFORM_SETUP.md` (as `templates/PROJECT_TEMPLATE/PLATFORM_SETUP.md` ships it), with a last-verified date. A separate `UI-FIELDS.md` beside it is overflow, for texts too long for the table. A project from before the shared-policy layout may still carry a mirror block in `CLAUDE.md`: read it, but do not add one. This is documentation of an external surface, not a second copy of rules: the field is the live text, the mirror is the versioned record of it. Reading the live field tells you what it says today; only the mirror records its earlier reviewed form.
 - **Update triggers.** When the shared policy's purpose or hard rules change, check the app-side fields the same session. When you edit a field in the app, update the mirror. Either direction without the other reintroduces the drift.
-- **Audit checklist.** A maintenance sweep over a project should check: description matches the project's current purpose and is not a duplicate of another project's; instructions contain a bootstrap or pointer plus the project's hard rule (or are deliberately empty for a low-stakes project); the mirror exists and matches the live field. Read the live values through an available supported surface; if that is unavailable, mark the comparison unverified and request only the missing field when needed.
+- **Audit checklist.** A maintenance sweep over a project should check: description (or goal, in a project with a coordinator) matches the project's current purpose and is not a duplicate of another project's; instructions contain a bootstrap or pointer plus the project's hard rule (or are deliberately empty for a low-stakes project); the mirror exists and matches the live field. Read the live values through an available supported surface; if that is unavailable, mark the comparison unverified and request only the missing field when needed.
 
 `tasks/tune-instruction-layers.md` runs this checklist end to end.
 
@@ -146,6 +182,7 @@ Keep a private mirror for each configured account/surface with applied text, dat
 5. Inspect and mirror each platform separately; proposed text is not applied configuration.
 6. Use supported UI/tools for app changes, not undocumented state-file writes.
 7. Verify a fresh session on every supported surface; record untested surfaces honestly.
-8. Use `tasks/tune-instruction-layers.md` to review the layers together.
+8. In a Claude project with a coordinator, the instructions reach the coordinator and every new thread, repository `CLAUDE.md` loads per cloud thread, repository hooks and permission rules do not, and project memory holds Claude's notes, not your rules; Claude edits the instructions only with your approval.
+9. Use `tasks/tune-instruction-layers.md` to review the layers together.
 
 ---

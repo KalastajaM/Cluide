@@ -8,6 +8,12 @@ access, or ChatGPT with project sources. Files copied here configure no accounts
 - **Claude Code:** keep `CLAUDE.md` beside `AGENTS.md`; the adapter imports the shared policy.
 - **Cowork:** connect the intended folder and paste the bootstrap below into project instructions;
   verify access to that folder rather than assuming imports are resolved.
+- **Claude project with a coordinator:** add this repository under Project settings > Environment
+  (*Repositories in every thread*); each cloud thread clones it and loads `CLAUDE.md`, which
+  imports `AGENTS.md`, but not `.mcp.json` or the hooks, permission rules and `env` in
+  `.claude/settings.json`. Put the bootstrap's rules in project instructions and a one-line goal
+  in place of a description. Uploaded files are copies that go stale; keep versioned files in the
+  repository. See Guide 25, *Projects with a coordinator*.
 - **Codex:** open this repository as the workspace. Start at its root to load root `AGENTS.md`.
   For nested tasks, start in the task folder or explicitly read its `AGENTS.md` before work.
 - **ChatGPT:** create a project, add `AGENTS.md`, this page, the file map and required task/source
@@ -45,11 +51,15 @@ Replace uploaded sources after policy/source changes and record the new revision
 |---|---|---|---|---|
 | Claude Code | [folder] | [commit/date] | adapter, untested | untested |
 | Cowork | [folder] | [commit/date] | draft, not applied | untested |
+| Claude project with a coordinator | [repositories in every thread; cloud environment] | [commit/date] | goal + instructions [draft / applied, read back date] | untested |
 | Codex | [workspace] | [commit/date] | shared file, untested | untested |
 | ChatGPT | [source manifest] | [commit/date uploaded] | draft, not applied | untested |
 | Antigravity / Gemini app (documented, not tested; Guide 35 §9) | [folder or uploaded manifest] | [commit/date] | Untested | Untested |
 
-Mirror the exact applied instructions and any description separately for each selected surface.
+Mirror the exact applied instructions and any description (or goal) separately for each selected surface.
+For a project with a coordinator, mark the instructions applied only after reading them back from
+Project settings, and record the fresh-session result from a new cloud thread: changes reach new
+threads only.
 Do not assume every app offers the same fields. Keep native memory, credentials, connector grants,
 app settings and session history in each product's own storage; do not commit or copy them.
 Shared profile files are ordinary project data, not native memory synchronization.

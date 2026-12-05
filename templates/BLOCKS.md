@@ -65,7 +65,9 @@ Two things that look like blocks and are not:
   the fix is a split into linked projects, not another folder (Guide 23).
 - **The app-side description and instructions fields.** Every Cowork project has all three
   instruction layers whether or not anyone filled them in, so they are part of the core setup,
-  not an optional extra (Guide 25).
+  not an optional extra (Guide 25). A Claude project with a coordinator has the same three with
+  a one-line goal in place of the description, plus project memory that Claude writes itself —
+  also core, not a block (Guide 25, *Projects with a coordinator*).
 
 ## Platform installation boundary
 

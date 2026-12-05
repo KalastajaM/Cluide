@@ -129,11 +129,12 @@ Nest the skill in its own folder so the recipient can install that folder unchan
 
 ## Platform Install Routes
 
-Documented as of October 2026; the Antigravity row was re-checked in November 2026. Install paths and menus change; check the platform's current documentation before relying on a row, and mark in the README which routes were actually tested.
+Documented as of October 2026; the Antigravity row was re-checked in November 2026 and the Claude project-with-a-coordinator row added in December 2026. Install paths and menus change; check the platform's current documentation before relying on a row, and mark in the README which routes were actually tested.
 
 | Platform | Instructions / system prompt | Skills | Scheduled tasks |
 |----------|------------------------------|--------|-----------------|
-| Claude app (chat projects, Cowork) | Project instructions field; files as project knowledge or a connected folder | The skill installation surface available to the account (typically uploading the zipped skill folder) | Cowork scheduled tasks |
+| Claude app (classic chat projects, Cowork) | Project instructions field; files as project knowledge or a connected folder | The skill installation surface available to the account (typically uploading the zipped skill folder) | Cowork scheduled tasks |
+| Claude project with a coordinator | Project instructions (up to 16,000 characters), plus `CLAUDE.md` from each repository added to the project, which every cloud thread loads; other files uploaded as copies under `/mnt/project-files` | Skills enabled on the claude.ai account, or committed under `.claude/skills/` in an added repository; both reach cloud threads | Ask for scheduled work in the project: it becomes a cloud scheduled task that runs as threads there |
 | Claude Code | `CLAUDE.md` (or `AGENTS.md`, read natively in recent versions when no `CLAUDE.md` exists) | `.claude/skills/<name>/` (project) or `~/.claude/skills/<name>/` (personal) | Not native; use the Claude app or an external scheduler |
 | ChatGPT | Project instructions; files as project sources | The skill or plugin installation surface available to the account | ChatGPT scheduled tasks |
 | Codex | `AGENTS.md` | `.agents/skills/<name>/` (repository) or `~/.agents/skills/<name>/` (personal) | Codex scheduled tasks |

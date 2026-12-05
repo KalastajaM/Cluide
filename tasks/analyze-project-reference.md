@@ -143,7 +143,7 @@ outside a single-project audit. Judge only what is visible from inside the targe
 
 ### 20. Instruction layers — guide 25 → `tune-instruction-layers`
 - **Healthy:** each surface's native instruction loader or project bootstrap reaches the current shared policy; app fields have dated mirrors and uploaded sources have revision records. Shared rules have one owner.
-- **Checks:** inspect effective `AGENTS.md` and any overrides for Codex, `CLAUDE.md` imports/fallbacks for Claude, and instructions plus sources for ChatGPT/Cowork. Use exposed app tools/UI or operator-provided text; Cowork's app-internal `spaces.json` is a Cowork-only, version-sensitive fallback, never an OpenAI source. Record each field's source and date. Local Codex without app fields has N/A app-field checks.
+- **Checks:** inspect effective `AGENTS.md` and any overrides for Codex, `CLAUDE.md` imports/fallbacks for Claude, and instructions plus sources for ChatGPT/Cowork. For a Claude project with a coordinator, check the goal and project instructions against the repository `CLAUDE.md` its cloud threads load, and check project memory for standing rules that belong in the shared policy. Use exposed app tools/UI or operator-provided text; Cowork's app-internal `spaces.json` is a Cowork-only, version-sensitive fallback, never an OpenAI source. Record each field's source and date. Local Codex without app fields has N/A app-field checks.
 - **Coverage:** unread fields and unconfirmed source refreshes are **unverified**, with the specific missing evidence. Do not infer a missing instruction layer from the absence of `CLAUDE.md`, or claim a full pass from folder-only inspection.
 
 ### 21. Accretion & respecification — guide 29 → guidance only

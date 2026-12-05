@@ -204,6 +204,8 @@ exit 0
 
 ---
 
+**Repository settings do not reach cloud threads in a project with a coordinator.** A cloud thread loads the repository's `CLAUDE.md` but does not run the hooks in its `.claude/settings.json`, does not apply that file's permission rules or `env`, and does not load `.mcp.json`. It runs in auto mode where that is available; a permission prompt it raises waits inside that thread, and telling the coordinator to proceed does not unblock it. Its MCP tools come from the connectors on your claude.ai account, and secrets go in the cloud environment's network secrets, not in the repository. A thread run on your computer through Remote Control is different: it uses that machine's Claude Code settings, including its hooks and permission rules ([Projects](https://code.claude.com/docs/en/claude-projects), checked 2026-12-05). So a project that relies on a hook or a deny rule for a guarantee must either run those threads on a computer that has the hook, or write the gap into its security properties (below) and rely on capability scoping instead.
+
 ## 4. Session Data Hygiene
 
 The assistant sessions accumulate data on disk.

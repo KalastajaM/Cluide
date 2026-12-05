@@ -100,6 +100,8 @@ Each of these is stated somewhere else in the repo. They are restated once here 
 
 A privacy filter already exists: [Guide 04](./04_MEMORY_AND_PROFILE.md)'s *Sensitive Information* section carries Cluide's. Apply it to every import, and if the destination's import workflow applies a filter of its own, apply that too; do not write a third.
 
+**An upgrade inside one product is an import too.** When a classic Claude project is upgraded to a project with a coordinator, its memory is copied into the new project's memory — in one upgrade observed on 2026-12-05, under an `imported/` folder — and the new project then writes memory of its own beside it. Treat the copy as an export under these four rules: read it, route each entry to its home with §3's table, give each fact one owner, and retire the copy once everything in it has a home, rather than leaving a second memory that later sessions read as current. The product facts of the upgrade are kept in [Guide 35 §9](./35_DUAL_PLATFORM_PROJECTS.md#9-platform-facts).
+
 ---
 
 ## 5. Getting a Setup Out

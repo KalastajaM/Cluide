@@ -6,7 +6,7 @@ description: >
   subtask or scheduled task; also when the user asks which model delegated work should use, or
   says "route this", "tier routing" or "fan out". Load it alongside any playbook skill: the
   playbook says what to do, this says which tier does each part. Not for the session's own model
-  (a session cannot switch it) and not the Cowork Dispatch background agent.
+  (a session cannot switch it) and not the Cowork Dispatch agent (being retired).
 ---
 
 # Dispatch — model-tier routing for delegated work

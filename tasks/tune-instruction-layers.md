@@ -22,7 +22,7 @@ Review one project's three instruction layers — the app-side **description** f
 
 Use it when a project's purpose has shifted, when a session behaved as though it had rules you don't recognise, when the app-side fields were last touched at setup and never since, or as the fix for a dimension-20 finding from `analyze-project.md`.
 
-The asymmetry that shapes this task: the app-side fields are **readable but unversioned**, and **you apply them, not Claude**. So this task reads all three layers, but produces two different kinds of output — approval-gated edits for CLAUDE.md, and ready-to-paste text for the fields.
+The asymmetry that shapes this task: the app-side fields are **readable but unversioned**. In a classic project (chat or Cowork) **you apply them, not Claude** — a session cannot write them. In a Claude project with a coordinator (Guide 25, *Projects with a coordinator*) the fields are the one-line **goal** and the **project instructions**, and Claude can change the instructions when asked; this task still treats every field change as approval-gated, applied only as the exact text you approved. So this task reads all three layers, but produces two different kinds of output — approval-gated edits for CLAUDE.md, and ready-to-paste text for the fields.
 
 ---
 
@@ -56,6 +56,12 @@ Three things to get right:
 
 **If neither the UI, a connector, a paste nor the cache gives you the text**, or this is not a Cowork project, say so plainly and ask the user to paste the two field texts. Do not guess, and do not silently review only CLAUDE.md: a two-layer review reported as a three-layer review is the failure this task exists to prevent.
 
+For a **Claude project with a coordinator**, the fields are different (Guide 25, *Projects with a coordinator*):
+
+- Read the **goal** (Project settings > General) and the **project instructions** (Project settings > Memory > Project instructions, up to 16,000 characters) — from the settings page, or from the instructions as they appear in this session's own context when it runs in the project (that copy is what the session started with; after an edit, read back from the settings page or a new thread, because changes reach new threads only). There is no description field; review the goal where Step 2 says *Description*.
+- Read the repository `CLAUDE.md` (and the `AGENTS.md` it imports) as the third layer: every cloud thread loads it from its clone.
+- List **project memory** (Project settings > Memory, the `MEMORY.md` index and its files) as a layer to check, not to tune: Claude writes it, so in Step 2 look only for standing rules that belong in the shared policy, and for material under `imported/` left by an upgrade from a classic project.
+
 For a **chat project** (no folder), there is no CLAUDE.md layer: the instructions field is the whole contract. Review only the two fields, judged as a mini CLAUDE.md (Guide 25, *Chat projects*), and skip Steps 4 and 5.
 
 ### Step 2 — Diagnose each layer (read-only)
@@ -85,7 +91,8 @@ would-drop-it-if line instead of trading verdicts (`27_INDEPENDENT_JUDGMENT.md`)
 Two separate blocks, because they are applied by different hands:
 
 1. **Shared-policy edits** (`AGENTS.md`, or `CLAUDE.md` in a Claude-only project) — an itemised list of what changes and why. Approval-gated.
-2. **Field texts** — the full proposed replacement text for the description and/or instructions field, each in its own fenced block, ready to paste. Show the current text alongside so the user can see what changes. Do not propose a field edit that only reformats.
+2. **Field texts** — the full proposed replacement text for the description (or goal) and/or instructions field, each in its own fenced block, ready to paste. Show the current text alongside so the user can see what changes. Do not propose a field edit that only reformats.
+   - In a project with a coordinator, offer to apply the approved text yourself instead of the user pasting it. Apply exactly the approved text, nothing more. Changes reach new threads only.
 
 State explicitly which findings you are *not* proposing to fix and why (usually: a deliberate local convention).
 
@@ -99,7 +106,7 @@ Apply only what was approved. If applying reveals something the plan missed, sto
 
 ### Step 5 — Update the mirror block
 
-Once the user confirms they have pasted the field texts into the app, update the settings mirror — the *Applied settings and sources* table in the target's `PLATFORM_SETUP.md`, with `UI-FIELDS.md` beside it only for texts too long for the table — to the new verbatim text, with today's date as last-verified. Never create a mirror block in `CLAUDE.md`; if the target has no `PLATFORM_SETUP.md`, propose adding one from `templates/PROJECT_TEMPLATE/` in the Step 3 plan.
+Once the user confirms they have pasted the field texts into the app — or, in a project with a coordinator, once you have applied the approved text and read it back from Project settings and it matches — update the settings mirror — the *Applied settings and sources* table in the target's `PLATFORM_SETUP.md`, with `UI-FIELDS.md` beside it only for texts too long for the table — to the new verbatim text, with today's date as last-verified. Never create a mirror block in `CLAUDE.md`; if the target has no `PLATFORM_SETUP.md`, propose adding one from `templates/PROJECT_TEMPLATE/` in the Step 3 plan.
 
 If the user has not pasted them yet, do **not** update the mirror — a mirror that describes text nobody applied is worse than a stale one, because it reads as verified. Leave it and say what is outstanding.
 
@@ -124,12 +131,12 @@ Exclude scheduled-task openers before computing anything (they start with a sche
 1. A three-layer findings list (Step 2).
 2. A change plan: shared-policy edits + ready-to-paste field texts (Step 3).
 3. On approval: applied shared-policy edits and an updated, dated settings mirror.
-4. A closing note naming anything still outstanding — specifically any field text the user has not yet pasted.
+4. A closing note naming anything still outstanding — specifically any field text the user has not yet pasted, or that was applied but not yet read back.
 
 ## Constraints
 
 - Read-only until Step 3 is approved.
-- **Never write to `spaces.json`.** The app rewrites it wholesale from memory, so an edit made while the app runs is silently discarded — and a change the user believes is applied but isn't is the worst outcome this task can produce. Field changes are always ready-to-paste text.
+- **Never write to `spaces.json`.** The app rewrites it wholesale from memory, so an edit made while the app runs is silently discarded — and a change the user believes is applied but isn't is the worst outcome this task can produce. Field changes are always ready-to-paste text, applied only through the app — by the user, or by Claude in a project with a coordinator after approval of the exact text.
 - Never report a partial review as a full one. If a layer could not be read, say which and why.
 - Respect the target's own shared policy (`AGENTS.md`, or `CLAUDE.md` in a Claude-only project); flag conflicts rather than overriding.
 - Quote a field only with its source (UI, connector, paste, cache) and read date.

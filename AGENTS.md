@@ -104,4 +104,4 @@ Check the current session’s GitHub connectivity and authorization. When author
 
 ## App-side Fields
 
-See `PLATFORM_SETUP.md` for proposed bootstrap text. These are setup instructions, not a claim that any app-side setting has been changed or verified. Existing Claude app fields were last reported by the maintainer on 2026-08-07: a Claude-only description and empty instructions. Re-verify before treating those fields as current; record each platform separately when actually configured.
+See `PLATFORM_SETUP.md` for proposed bootstrap text. These are setup instructions, not a claim that any app-side setting has been changed or verified. Cluide's own Claude project was upgraded to a project with a coordinator on 2026-12-05, so its fields are now a goal and project instructions; neither has been re-read since the upgrade. The maintainer's 2026-08-07 report (a Claude-only description and empty instructions) describes the archived classic original. Re-read the goal and instructions before treating them as current; record each platform separately when actually configured.
