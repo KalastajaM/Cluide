@@ -148,6 +148,8 @@ For Claude, inspect the account and authentication mode used by the scheduled ta
 
 Use [Guide 35's scheduler-owner record](./35_DUAL_PLATFORM_PROJECTS.md#7-state-schedules-and-handoffs) to associate every recurring job with the account whose usage it consumes.
 
+**Projects with a coordinator use a plan faster than one session.** Each running thread is a full session, and several can run at once; the coordinator spends tokens of its own reading what threads report; and an idle thread watching a pull request wakes, and uses the plan again, when CI fails or a review comment arrives. The coordinator's model and the threads' model and effort are separate settings in **Project settings > General**, and **Project settings > Usage** shows token use by thread and how much went to the project conversation. To spend less: ask for a fresh thread when the old one has been idle longer than the cache lifetime, since a follow-up makes it re-read its whole conversation; give threads a smaller model or a lower effort where the work allows; and ask the coordinator to run fewer threads at once or to answer small questions itself. A thread or conversation stopped at a usage limit continues on its own when the limit resets, and that work counts against the next window, unless **Continue threads automatically when usage limits reset** is turned off ([Projects: Usage and cost](https://code.claude.com/docs/en/claude-projects#usage-and-cost), checked 2026-12-05).
+
 ---
 
 ## Identifying Expensive Operations

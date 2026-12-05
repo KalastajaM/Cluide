@@ -15,6 +15,8 @@ Prefer one project until it actively hurts. A single project is cheaper to reaso
 
 Signs you should **not** split: the folder is merely large but coherent; you only want tidier subfolders (use folder structure, not a new project); the parts are edited together in the same workflow. Splitting has a real cost (cross-project references, extra mounts, and the ownership discipline below), so the collision has to be worth paying for.
 
+Threads inside one claude.ai project with a coordinator are not separate projects for this guide's purposes: they share its instructions, memory and repositories, so dividing work between them is a task boundary ([Guide 09](./09_MULTI_TASK_ORCHESTRATION.md)), not a split.
+
 The best seam almost always follows a **data owner**: split so that each shared fact ends up with exactly one project that naturally owns it. If you cannot name the owner of a fact after the split, the seam is in the wrong place.
 
 ## How to split
@@ -65,7 +67,7 @@ This is the same principle Guide 09 applies to multiple tasks sharing state, rai
 
 Ownership includes behaviour as well as facts. When linked projects calculate or change shared state, name who owns the calculations, domain policies, interpretation and persistence. These may have different owners without duplicating the same responsibility. A planning app can own arithmetic and storage while a companion assistant project owns the user's priorities and the interpretation of reports. The companion calls the app's supported interface; it does not recreate the arithmetic or write around its checks.
 
-Track ownership explicitly in one place, a small table in whichever project coordinates the others (or in the owner of the domain). One row per shared fact:
+Track ownership explicitly in one place, a small table in whichever project coordinates the others (or in the owner of the domain). This guide calls that project the coordinator; it is not the claude.ai *Project coordinator*, which is Claude's role inside a single project that runs threads ([Guide 09](./09_MULTI_TASK_ORCHESTRATION.md#newer-orchestration-surfaces-research-preview)). One row per shared fact:
 
 | Fact / topic | Owner | Canonical location | Referencing projects | Last verified | Status |
 |---|---|---|---|---|---|
