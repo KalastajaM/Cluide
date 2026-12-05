@@ -14,9 +14,9 @@ This page configures **this documentation project** for each platform. Google's 
 | ChatGPT project — uploaded or connected sources | No native `AGENTS.md` read. Supply `AGENTS.md`, `00_INDEX.md`, and the guides needed for the work as sources. Put the bootstrap below in project instructions. A GitHub merge does not refresh uploaded copies. |
 | Antigravity (Google) working in the repository | Open this folder as the workspace. Antigravity reads the root `AGENTS.md` natively; do not add a `GEMINI.md` beside it: their precedence in one directory is not documented. Workspace skills would go in `.agents/skills/`. |
 | Gemini app notebook | Upload `AGENTS.md`, `00_INDEX.md` and the guides needed as notebook sources and put the bootstrap below in the notebook's instructions. An upload does not follow the repository; replace it after a merge. |
-| Conversational Claude / Cowork | Make the repository files available through the supported project or folder interface and use the bootstrap below. Explicitly read `AGENTS.md` when file imports are not supported. |
+| Conversational Claude / Cowork | In a Claude project with a coordinator, attach this GitHub repository to the project (Project settings > Environment): every cloud thread clones it and loads `CLAUDE.md`, which imports `AGENTS.md` (Guide 25, *Projects with a coordinator*). In a classic project or Cowork, make the repository files available through the supported project or folder interface. Either way, use the bootstrap below, and explicitly read `AGENTS.md` when file imports are not supported. |
 
-OpenAI documents [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [ChatGPT project sources and instructions](https://learn.chatgpt.com/docs/projects) and [projects, including local projects](https://learn.chatgpt.com/codex/projects). Anthropic documents [CLAUDE.md imports and native AGENTS.md reading](https://code.claude.com/docs/en/memory#agents-md). Checked 2026-09-21. Google documents [Antigravity rule files](https://antigravity.google/docs/rules) (checked 2026-11-11) and [Notebooks in Gemini](https://blog.google/innovation-and-ai/products/gemini-app/notebooks-gemini-notebooklm/) (checked 2026-10-15); the dated facts are in Guide 35 §9. File access and tools depend on the selected surface, not merely on which model answers.
+OpenAI documents [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [ChatGPT project sources and instructions](https://learn.chatgpt.com/docs/projects) and [projects, including local projects](https://learn.chatgpt.com/codex/projects). Anthropic documents [CLAUDE.md imports and native AGENTS.md reading](https://code.claude.com/docs/en/memory#agents-md) (checked 2026-09-21) and [projects with a coordinator](https://code.claude.com/docs/en/claude-projects) (checked 2026-12-05). The OpenAI pages were checked 2026-09-21. Google documents [Antigravity rule files](https://antigravity.google/docs/rules) (checked 2026-11-11) and [Notebooks in Gemini](https://blog.google/innovation-and-ai/products/gemini-app/notebooks-gemini-notebooklm/) (checked 2026-10-15); the dated facts are in Guide 35 §9. File access and tools depend on the selected surface, not merely on which model answers.
 
 ## Delegation
 
@@ -49,6 +49,8 @@ Suggested project instructions for any conversational platform (a Claude project
 
 > Before working on Cluide, read the supplied AGENTS.md as the shared repository policy, then the relevant guides from 00_INDEX.md. If those sources are unavailable, report what is missing before making repository changes. Distinguish Claude, ChatGPT, Codex and Gemini capabilities; use only tools available in this session. Treat templates as reference material until asked to instantiate them. Report whether changes were saved to the repository or only drafted in chat.
 
+A Claude project with a coordinator has no description field: use the description above as its one-line goal (shortened if needed) and the instructions block as its project instructions.
+
 These texts are ready to apply; their presence here does not configure an app. Record the platform, date, and actual field values after applying them. Retain historical mirrors until the corresponding live fields are verified.
 
 ## Fresh-Session Check Results
@@ -56,6 +58,7 @@ These texts are ready to apply; their presence here does not configure an app. R
 | Surface | Result | Notes |
 |---|---|---|
 | Claude Code | Untested | Not yet run against current `AGENTS.md` / `CLAUDE.md` |
+| Claude project thread (cloud) | Verified 2026-12-05 | A cloud thread with the repository attached loaded `CLAUDE.md` with the `@AGENTS.md` import resolved (both appeared in its context) |
 | Conversational Claude / Cowork | Untested | A conversational session with filesystem access but no native project binding is not a valid check (Guide 35 §8) |
 | ChatGPT project (local) | Untested | Not yet run |
 | ChatGPT project (uploaded/connected sources) | Untested | Uploaded-source revision not recorded; unclear whether ever bootstrapped |

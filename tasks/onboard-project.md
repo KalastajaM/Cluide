@@ -164,6 +164,16 @@ than tuned:
    not a finding — draft both texts from the Step 1 answers and the template's own purpose.
 2. **Leave the instructions field empty only for a project with no real-world stakes**, and say so
    explicitly rather than by omission, so the empty field reads as a decision.
+3. **A Claude project with a coordinator is set up differently** (Guide 25, *Projects with a
+   coordinator*). Draft a one-line **goal** in place of the description, and the **project
+   instructions**. Add the project's repository under Project settings > Environment so every cloud
+   thread clones it and loads its `CLAUDE.md`; the folder this task built reaches cloud threads only
+   through that repository. Keep versioned files in the repository and upload only reference
+   material that is not: uploads are copies under `/mnt/project-files` and go stale when the
+   original changes. Project memory starts empty — or, for a project upgraded from a classic one,
+   holds the old memory under `imported/`, which `tasks/audit-memory.md` routes. The user sets the
+   goal in Project settings > General. With the user's approval of the exact text, Claude may apply
+   the instructions itself, then reads them back before the settings mirror is updated.
 
 Where this task and `tune-instruction-layers.md` appear to differ, that task wins.
 
@@ -222,7 +232,7 @@ Project Setup and Readiness
 ────────────────────────────
 ✓ Layout — core installed at [path]; blocks kept: [list]; blocks deleted: [list]
 ✓ AGENTS.md — [N lines], file map covers [N] homes
-✓ Instruction layers — [N/A: no app fields on this surface] / [description set, instructions [set / deliberately empty], settings mirror dated [date]]
+✓ Instruction layers — [N/A: no app fields on this surface] / [description (or goal) set, instructions [set / deliberately empty], settings mirror dated [date]]
 ✓ .gitignore / .claudeignore — [N patterns]
 ✓ Git / GitHub — [local only / github.com/...]
 ✓ Security — [clean / N issues found and fixed]
@@ -240,12 +250,14 @@ does not have to remember this task existed.
 
 A project folder containing the core layout, the selected canonical policy with a file map and a dated
 settings mirror, whichever blocks the project needed, git and ignore hygiene, and a
-security pass. Plus, where the surface has app-side fields, two texts handed to the user for pasting into the app's project settings.
+security pass. Plus, where the surface has app-side fields, two texts for the app's project settings — handed to the user for pasting, or, in a project with a coordinator, applied by Claude after approval and read back.
 
 ## Constraints
 
-- **The app-side fields are written by the user, never by this task.** Produce ready-to-paste
-  text and confirm afterwards; do not edit the app's state file.
+- **The app-side fields are never written without the user's approval of the exact text.**
+  Produce ready-to-paste text. In a classic project the user pastes it; in a project with a
+  coordinator Claude may apply the approved text, then reads it back. Confirm afterwards; never
+  edit the app's state file.
 - **Never fill placeholders with plausible guesses.** An unanswered question stays a placeholder
   and is named in the Step 10 report.
 - **Retrofitting an existing folder goes through `tasks/reorganize-project.md`**, which takes a
