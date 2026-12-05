@@ -69,7 +69,10 @@ explicitly on every spawn as given here; this table is the instruction to set it
   example) with no `model` in an Opus or Fable session runs bulk work at the top tier,
   silently. For a type whose definition pins a tier, omit `model` or pass the same value, unless the
   project's Dispatch Overrides (§7) move that archetype off the pin: then pass `model` on the
-  spawn (a passed value overrides the pin) or edit the definition.
+  spawn (a passed value overrides the pin) or edit the definition. Two edge cases: a subagent
+  launched without `model` stays on the model it started on when resumed, even after `/model`
+  (v2.1.327); and a subagent's model fallback carries to the forks and model-less agents it
+  starts (v2.1.330). Passing `model` on the spawn keeps either from deciding the tier.
 - **Name the effort.** Resolution in Claude Code: `CLAUDE_CODE_EFFORT_LEVEL` (if set, it wins and
   the per-spawn parameter disappears) → per-spawn `effort` → definition's `effort:` →
   `CLAUDE_CODE_SUBAGENT_EFFORT` (v2.1.316+) → the session's level, but only for a subagent on the

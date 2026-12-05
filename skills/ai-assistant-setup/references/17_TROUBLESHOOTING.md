@@ -171,7 +171,7 @@ The assistant reads `MEMORY.md` as an index of pointers. If the file doesn't lis
 **1. The MCP server is not running**
 Each MCP integration (Gmail, Calendar, Jira, etc.) is a separate server that must be configured and running.
 
-*Fix:* Check that the relevant server is listed and enabled. In Claude Code, run `claude mcp list` (servers live in `~/.claude.json` or the project's `.mcp.json`, not `settings.json`). In Cowork, check Customize → Connectors (remote) and the local connectors (desktop extensions) and plugins you installed; servers in `claude_desktop_config.json` (Settings → Developer) are a Claude Desktop chat mechanism that Anthropic documents as not available in Cowork ([Guide 05](./05_MCP_SERVERS.md)).
+*Fix:* Check that the relevant server is listed and enabled. In Claude Code, run `claude mcp list` (servers live in `~/.claude.json` or the project's `.mcp.json`, not `settings.json`). In Cowork, check the remote connectors under Customize — on the Plugins page on Free, Pro, Max and Ultra since 2026-11-20 and rolling out to Team since 2026-11-30, under Customize → Connectors where the separate tab remains ([changelog](https://claude.com/changelog/plugins-page), checked 2026-12-05) — and the local connectors (desktop extensions) and plugins you installed; servers in `claude_desktop_config.json` (Settings → Developer) are a Claude Desktop chat mechanism that Anthropic documents as not available in Cowork ([Guide 05](./05_MCP_SERVERS.md)).
 
 **2. The tool name in the skill does not match the actual tool name**
 If your SKILL.md says `use gmail_get_emails` but the actual tool is `gmail_list_emails`, the assistant will fail to use it.
@@ -218,9 +218,9 @@ guessing at every folder up front.
 two files rather than a whole folder, attach them to the chat directly.
 
 **3. The write was refused, not the connection**
-A commit can be rejected because the file on disk changed since the session last read it (a staleness guard, to stop the assistant overwriting your edit), or because it exceeds the per-file or per-call size limit.
+A commit can be rejected because the file on disk changed since the session last read it (a staleness guard, to stop the assistant overwriting your edit), or because it exceeds the per-file or per-call size limit. Two refusals come from the desktop app itself: since 2026-11-24, shell commands refuse new hard links in connected folders (`ln`, `cp -l` and `git clone --local` fail; `cp -a`, `rsync -H`, `tar x` and a `mv` into the folder report an error and bring only one name of each hard-linked file), and since 2026-11-12 connecting a folder by a path that goes through a link leading outside the folder a local task uses is refused ([desktop changelog](https://claude.com/docs/cowork/changelog), checked 2026-12-05).
 
-*Fix:* Ask the assistant which it was — the tool reports the reason per file. For a changed file, have it re-read before overwriting. For an oversize file, take it from the chat instead; that path does not use the bridge.
+*Fix:* Ask the assistant which it was — the tool reports the reason per file. For a changed file, have it re-read before overwriting. For an oversize file, take it from the chat instead; that path does not use the bridge. For a hard link, copy the file instead; for a linked path, connect the folder where it really is.
 
 **4. The file is not really on local disk**
 Files offloaded to iCloud or OneDrive can be listed but not read, typically failing with "Resource deadlock avoided."

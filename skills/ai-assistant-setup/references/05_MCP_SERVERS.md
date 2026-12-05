@@ -14,7 +14,7 @@ From the assistant's perspective, MCP tools work like built-in capabilities — 
 
 ## OpenAI: Codex MCP and ChatGPT Apps
 
-For a Codex repository session, use its MCP configuration rather than a Claude JSON file. The official route is `codex mcp` or the `mcp_servers` tables in `~/.codex/config.toml`; trusted project configuration can also supply project-scoped settings. Start with a read-only connection and verify a harmless query.
+For a Codex repository session, use its MCP configuration rather than a Claude JSON file. The official route is `codex mcp` or the `mcp_servers` tables in `~/.codex/config.toml`; trusted project configuration can also supply project-scoped settings. `codex mcp add <name> --url <url>` registers a remote server, and `codex mcp login <name>` runs its OAuth flow separately. In a server's table, `enabled_tools` is an allow list of tool names and `disabled_tools` a deny list applied after it, so a read-only start can be enforced in configuration rather than asked for. Start with a read-only connection and verify a harmless query.
 
 ```toml
 # Codex configuration; example server label and public documentation endpoint
@@ -26,7 +26,7 @@ For authenticated services, follow that server's documented OAuth or environment
 
 In ChatGPT, use the available Apps/plugin connection controls, authorize the intended account and inspect the tools exposed to that chat. An uploaded file is context, not a connector, and a connected remote service is not general access to a local folder. If the required app or custom MCP setup is unavailable to the account, record the gap and use an explicit export as input.
 
-The ChatGPT desktop app, Codex CLI and IDE extension share MCP configuration for the same Codex host: a server added in the desktop app under Settings → MCP servers, or as `[mcp_servers.<name>]` in `~/.codex/config.toml` or a project `.codex/config.toml`, is the same server for all three, so configure it once per host rather than per client. Checked 2026-09-21: [Codex MCP](https://learn.chatgpt.com/codex/extend/mcp). Checked 2026-09-14: [ChatGPT project sources](https://learn.chatgpt.com/docs/projects). Claude setup below remains separately scoped; do not convert `mcpServers` JSON into OpenAI configuration by renaming a directory.
+The ChatGPT desktop app, Codex CLI and IDE extension share MCP configuration for the same Codex host: a server added in the desktop app under Settings → MCP servers, or as `[mcp_servers.<name>]` in `~/.codex/config.toml` or a project `.codex/config.toml`, is the same server for all three, so configure it once per host rather than per client. Checked 2026-12-05: [Codex MCP](https://learn.chatgpt.com/codex/extend/mcp). Checked 2026-09-14: [ChatGPT project sources](https://learn.chatgpt.com/docs/projects). Claude setup below remains separately scoped; do not convert `mcpServers` JSON into OpenAI configuration by renaming a directory.
 
 ---
 
@@ -36,10 +36,12 @@ Cowork and Claude Code configure MCP servers differently. The JSON shape — a `
 
 ### In Cowork (Claude Desktop)
 
-- **Remote connectors** — added through **Customize → Connectors** in the app (the connector directory, or a custom connector pointing at a remote MCP server URL). OAuth is handled in-app. This is the primary mechanism for Gmail, Calendar, Drive, Atlassian, and most SaaS tools. On Team and Enterprise, an owner adds custom connectors under Organization settings → Connectors; members then connect them from Customize → Connectors.
+- **Remote connectors** — added from the connector directory in the app, or as a custom connector pointing at a remote MCP server URL. Where that lives depends on the plan: since 2026-11-20, one **Plugins** page replaces the separate Skills, Connectors and Plugins tabs on Free, Pro, Max and Ultra; it has been rolling out to Team since 2026-11-30, with Enterprise to follow, and until it arrives the route is **Customize → Connectors** ([changelog](https://claude.com/changelog), checked 2026-12-05). OAuth is handled in-app. This is the primary mechanism for Gmail, Calendar, Drive, Atlassian, and most SaaS tools. On Team and Enterprise, an owner adds custom connectors under Organization settings → Connectors; members then connect them from the Plugins page or Customize → Connectors, as above.
 - **Local servers (Claude Desktop chat)** — added via **Settings → Developer**, which opens `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`; Windows: `%APPDATA%\Claude\claude_desktop_config.json`). This file takes the `mcpServers` block shown below. Anthropic documents servers configured here as a separate mechanism that is not available in Cowork or claude.ai (custom-connectors article, checked 2026-11-11), so do not count on a Cowork session seeing them; this guide has not re-tested that live. For Cowork, use a local connector (desktop extension, `.mcpb`) or a plugin that bundles the server: Anthropic's Cowork article says these work through the desktop app. Cowork on third-party platforms permits local stdio servers by default (Anthropic help article 14680753, checked 2026-11-11; *re-verify*). If a setup you have observed does reach Cowork through this file, record it as "observed, contradicts vendor docs" with the date.
-- **Desktop extensions** (`.mcpb`) — installable local servers from the Connectors settings page, no JSON editing required.
+- **Desktop extensions** (`.mcpb`) — installable local servers from the same connector settings (the Plugins page or Connectors tab, by plan), no JSON editing required.
 - **Plugins** — can bundle MCP servers via their own `.mcp.json`.
+
+Three server capabilities reached Claude on 2026-11-24 ([changelog](https://claude.com/changelog), checked 2026-12-05). *Elicitation* is generally available on Pro, Max and Ultra: a server can pause a call to ask you for input through a form or a link, so a connector that asks a question mid-task is working as designed, not failing. *Skills from MCP servers* are in beta: a server can bring its own skills, and for Team and Enterprise members who sign in with `/login` the feature is off until an admin enables it. *Background tasks*: an MCP tool call to a connector that supports tasks can start a background task in new chats and in Claude Code on the web, and Claude picks the result up when it is ready.
 
 The official reference for all of these is [claude.com/docs/connectors/overview](https://claude.com/docs/connectors/overview) — the connector directory, desktop extensions, MCP tunnels and custom remote MCP servers are all documented there.
 
@@ -58,6 +60,8 @@ claude mcp add --scope project mytool -- npx -y some-mcp-server             # sh
 ```
 
 Use local scope (the default) for a server only you use in one project; project scope only for a server every collaborator needs, with credentials supplied through environment variables, never literal values in `.mcp.json`; user scope for servers you use everywhere. Inspect with `claude mcp list` or the `/mcp` command in a session. For servers that authenticate over OAuth, `claude mcp login <name>` runs the flow from the shell and `claude mcp logout <name>` clears the stored token — useful when a server's auth expires mid-task and you would rather not open a session to fix it.
+
+Later additions ([changelog](https://code.claude.com/docs/en/changelog), checked 2026-12-05). `claude mcp add-json <name> -` reads the server's JSON from stdin, so a token never appears on the command line or in shell history (v2.1.327; not available inside a Claude Code session). `claude mcp add --scope project` stops, instead of overwriting the file, when an existing `.mcp.json` lists its servers at the top level with no `mcpServers` key (v2.1.327) — fix the file's shape and run it again. `claude mcp add --web` adds a remote server as a claude.ai connector from the terminal, on paid plans (v2.1.335), so it reaches the account's other surfaces rather than only this machine. Skills delivered by an MCP server (beta, v2.1.332) appear in the `/` menu as `server:skill`; your own skills keep their names.
 
 **Minimal example** (this block lives in `.mcp.json` for Claude Code project scope, or in `claude_desktop_config.json` for Claude Desktop local servers):
 
@@ -91,7 +95,7 @@ Servers are grouped by context. Most setups need one block from Personal or Busi
 ### Personal (Google Workspace)
 **Via:** Google's official MCP server
 
-Google publishes an official MCP server covering Gmail, Google Calendar, Google Drive, Docs, and Sheets. Set it up following the Google Workspace MCP documentation, or add it as a custom connector in Claude (Customize → Connectors) — it handles OAuth authentication and exposes the full Workspace API surface. In Cowork, the built-in Gmail/Calendar/Drive connectors are the easiest route.
+Google publishes an official MCP server covering Gmail, Google Calendar, Google Drive, Docs, and Sheets. Set it up following the Google Workspace MCP documentation, or add it as a custom connector in Claude (the Plugins page, or Customize → Connectors on plans it has not reached; see *In Cowork* above) — it handles OAuth authentication and exposes the full Workspace API surface. In Cowork, the built-in Gmail/Calendar/Drive connectors are the easiest route.
 
 Typical tools: `gmail_search_messages`, `gmail_read_message`, `gmail_create_draft`, `gcal_list_events`, `gcal_create_event`, `drive_search_files`, `drive_read_file`
 
@@ -116,7 +120,7 @@ Typical tools: `searchJiraIssuesUsingJql`, `getJiraIssue`, `createJiraIssue`, `e
 #### Slack
 Read channel history, search messages, and post to channels. Useful for assistants that monitor team communication.
 
-The easiest route is the **Slack connector** in Cowork / Claude (Customize → Connectors) — OAuth handled in-app, no JSON. If you need a local server, pick a maintained one from the MCP Registry (see "Finding more servers" below). Avoid the old `@modelcontextprotocol/server-slack` npm package — it has been archived and unmaintained since early 2025.
+The easiest route is the **Slack connector** in Cowork / Claude (Plugins page or Customize → Connectors, by plan) — OAuth handled in-app, no JSON. If you need a local server, pick a maintained one from the MCP Registry (see "Finding more servers" below). Avoid the old `@modelcontextprotocol/server-slack` npm package — it has been archived and unmaintained since early 2025.
 
 ---
 
@@ -147,7 +151,7 @@ Access to GitHub repositories, issues, and pull requests. GitHub hosts an offici
 claude mcp add --transport http github https://api.githubcopilot.com/mcp/
 ```
 
-In Cowork, add the same URL as a custom connector (Customize → Connectors). If you need a local server (e.g. for GitHub Enterprise), use GitHub's official `github/github-mcp-server` binary. The old `@modelcontextprotocol/server-github` npm package is archived — don't use it in new setups.
+In Cowork, add the same URL as a custom connector (Plugins page or Customize → Connectors, by plan). If you need a local server (e.g. for GitHub Enterprise), use GitHub's official `github/github-mcp-server` binary. The old `@modelcontextprotocol/server-github` npm package is archived — don't use it in new setups.
 
 Key tools: `list_issues`, `create_issue`, `get_pull_request`, `search_code`
 
@@ -207,7 +211,7 @@ Key tools: `screenshot`, `left_click`, `type`, `scroll`, `key`, `open_applicatio
 
 **Finding more servers:** The maintained discovery points are the official MCP Registry at [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io) and the reference server repo at [github.com/modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers). If you're using Claude.ai (the web interface) or Cowork, the built-in connector directory lets you discover and enable integrations directly — no JSON required.
 
-**If you are writing a server rather than installing one:** the MCP specification of 28 July 2026 deprecates Roots, Sampling, Logging and OAuth Dynamic Client Registration (earliest removal: the first revision on or after 2027-07-28) and reclassifies HTTP+SSE, deprecated since 2025-03-26, with removal possible three months after SEP-2596 is final. The same revision makes the protocol stateless (no `initialize` handshake or `Mcp-Session-Id`; servers must implement `server/discover`) ([changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog), [deprecated features](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)). Target streamable HTTP for remote servers and stdio for local ones, and treat a server still built on HTTP+SSE as something to migrate rather than to copy.
+**If you are writing a server rather than installing one:** the MCP specification of 28 July 2026 deprecates Roots, Sampling, Logging and OAuth Dynamic Client Registration (earliest removal: the first revision on or after 2027-07-28) and reclassifies HTTP+SSE, deprecated since 2025-03-26, with removal possible three months after SEP-2596 is final. The same revision makes the protocol stateless (no `initialize` handshake or `Mcp-Session-Id`; servers must implement `server/discover`) ([changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog), [deprecated features](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)). For a Streamable HTTP server, that revision also means: no session to hold — keep cross-call state in explicit handles the server mints and passes as ordinary tool arguments; no stream resumability — `Last-Event-ID` and SSE event IDs are gone, so a broken stream loses the in-flight request and the client re-issues it; and every POST carries the required `Mcp-Method` and `Mcp-Name` headers. A server that needs more input mid-call no longer sends its own request (`elicitation/create`, `sampling/createMessage`, `roots/list`); it returns an `input_required` result and the client retries the original request with the answers (multi round-trip requests), and every result now carries a `resultType`. Tasks moved out of the core protocol into the official `io.modelcontextprotocol/tasks` extension, which polls with `tasks/get` instead of the blocking `tasks/result`. On the authorization side, Client ID Metadata Documents replace Dynamic Client Registration, which stays only for authorization servers that do not support them. Target streamable HTTP for remote servers and stdio for local ones, and treat a server still built on HTTP+SSE as something to migrate rather than to copy.
 
 ---
 
