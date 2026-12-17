@@ -50,7 +50,13 @@ Build the tokens, the shared components listed in the policy, the guard tests (�
 - **Feedback comes in rounds.** The owner tries the build and sends one numbered list, each item naming the page and the element. The session sorts the items before fixing anything. A one-off is fixed where it is. A pattern is anything that could happen on another page: an alignment, a button style, a control choice, a helper line. A pattern is fixed in the component or the rule, applied across the app, and added to the policy. The report says which items were patterns.
 - **A correction given twice is a rule.** In the checklist tool, seven of thirty messages asked for layout fixes: alignment, control widths, button colours, button rows, selected states, and where helper text sits. Each would have been one line in the interface rules.
 - **Deployment is a milestone of its own,** closed by the second list in §9, restore drill included.
+- **A question about a figure is a finding.** "How was this calculated?" or "it says 3, but I count 5" means the screen does not explain itself. Answer it, then fix it for every screen of that kind. In a later budgeting app such questions became rules (a count opens exactly the list it counts; a figure made of other figures opens its parts), and one of them uncovered a projection bug.
+- **Feedback names its scope and, for an interaction, the model.** Each item says what was seen, what was expected, and whether it applies here only or everywhere similar. For an interaction (resizing, a control with several parts), describe how it should behave rather than the symptom: column resizing took four pull requests from "allow changing column widths", while a recurring-item form described control by control landed in one.
 - **"Is it ready?" is answered with the gate,** not an impression: which checks ran, which passed, and what was not checked.
+
+### Variant: the core before the screens
+
+When the hard part is the domain (money, rules, imports) rather than the interface, the phases can run differently: build the core with its API, a command line and the assistant's tools, document it as a baseline, exercise it with a simulated user (§6), then build the interface in slices against it. A later budgeting app had most of its functions working this way before its first real screen. Two conditions keep this from producing a second app later: draw the main screens before the API is called stable, and add what a screen needs to the API for every client rather than to the screen (§3). Expect the interface to keep adding to the API.
 
 ---
 
@@ -128,6 +134,19 @@ A trash or "recently deleted" view says when items go for good ([after 30 days])
 - Reordering uses a drag handle on each row, not up and down buttons.
 - A clickable title replaces a separate Edit button where the action is obvious.
 
+### Lists and dialogs that save a trip
+
+Each of these was asked for screen by screen, several times, before it became a rule. Decide them before the second list.
+
+| Pattern | Rule |
+|---|---|
+| Row actions | One menu button per row, shown on hover or keyboard focus, offering the actions of the item's own screen. An action that would be refused for that row stays visible, disabled, with the reason |
+| Dialog context | A dialog shows what its task needs (a balance now and after, the last value imported), so the user never copies it from another screen |
+| Figures and counts | A count opens exactly the list it counts, with its filters shown. A figure made of other figures opens its parts |
+| Prefill | A form opened from a context starts from what is known there (the account it was opened from, the payee of the last linked entry) |
+| Repeated entry | A form that adds something ends with Add & Next and Add & Close; editing says Save |
+| Pickers | One picker per kind of thing, grouped and ordered the same way in every form and filter; a test fails when a screen builds its own list |
+
 ### Icons, text and accessibility
 
 - Icon-only buttons only for universally understood actions (close, delete, share, add). Anything else gets a text label, at least on phones.
@@ -170,10 +189,11 @@ Read before changing the data model, a service, background jobs or storage.
 ### Structure
 
 - **One service function per user action.** If the same sequence ("save the meal, then queue the AI job") appears in two routes, it belongs in the service layer. Duplicates drift.
-- **API parity.** Each interface action has an API endpoint; a test lists both and fails on a gap. Input schemas can generate the CLI flags, help text and AI tool schemas from one definition.
+- **One core, interchangeable clients.** Every client (the interface, a command line, the assistant's tools) goes through the API; none opens the data store. A front end gets no endpoint or rule of its own: what it needs is added to the API for every client, so a second front end starts with everything. A phone client is a separate front end, not the desktop one made narrow.
+- **API parity, both ways.** Each interface action has an API endpoint, and each endpoint is in every client or on a list of exceptions with a reason (irreversible steps, and anything that would put secrets or the whole data store into a model's context). Each interface also keeps a map that places every API operation on a screen or gives the reason it is left out. Tests fail on a gap in either direction, and when the code's calls disagree with the map. Input schemas can generate the CLI flags, help text and AI tool schemas from one definition.
 - **Pages never compute or save directly.** A lint rule forbids pages from doing arithmetic on domain values or writing to storage. Retrofitting this boundary into a grown app took one project 14 pull requests in three days.
-- **Logic returns codes, not text.** The service layer returns error and status codes; the interface turns them into words in the user's language.
-- **Commit the generated API schema** (OpenAPI or equivalent) and the typed client generated from it, and fail CI when they drift from the code.
+- **Logic returns codes, not text.** The service layer returns error and status codes with their parameters as data (ISO dates, amounts in the smallest unit, exact decimals as text), never formatted text; the interface turns them into words in the user's language. A code is never reused for another meaning, a test checks that every raised error names a known code, and each language file has a plain-words text for every code.
+- **Commit the generated API schema** (OpenAPI or equivalent), the typed client generated from it, and any reference cases shared by server and interface (such as a money formatter's test cases), and fail CI when they drift from the code.
 - **Schedule a structural pass** after roughly the first hundred commits: split large modules by area, one job runner, explicit wiring, no private imports across modules, a layering test. Splitting by area also reduces collisions between parallel sessions.
 
 ### Values, time and identity
@@ -215,7 +235,7 @@ Measure on a synthetic large dataset ([50,000 items]) from the start, kept as a 
 
 ### Security and privacy
 
-- **Secrets** live in the environment or the operating system's keychain. Never returned by any endpoint, never logged.
+- **Secrets** live in the environment, the operating system's keychain or an owner-only key file. Never returned by any endpoint, never logged, never passed through the assistant's tools. A key reaches the app through a command-line step that writes it, so nobody pastes one into a chat; one owner did, while setting up a price feed.
 - **Local server:** bind to loopback; check Host, Origin and `Sec-Fetch-Site`; require an app token on the API so only the app's own interface and CLI can call it; throttle passcode attempts.
 - **Untrusted input.** URLs: allow `http` and `https` only. Redirect targets: local paths only, rejecting `//` and `/\` forms. Downloads: a total time limit, a size limit, and private-address checks on the address actually connected to.
 - **Parsers and importers** are hardened against hostile files: limits on archive expansion and size, a marker so a file that crashes the reader is not retried at every start, and validation of any backup, database or settings file before a restore. Never hand HTML or SVG from the user's data to the operating system's "open".
@@ -255,6 +275,7 @@ Read before adding tests or changing what a test checks.
 
 - **Parsers** get a corpus of real inputs in each supported language, checked into the repository, with the expected result per line.
 - **Domain logic** gets property tests (for example with fast-check or Hypothesis) and golden whole-output scenarios, with a coverage threshold on the core.
+- **A simulated user over time** drives the real API with an invented persona and a moving clock, checks invariants every simulated day, and reports findings and workload. §6 says when to run it; Cluide's Guide 36 §7 has the method.
 - **Learning or summarising logic** gets a test that the incremental result equals a full recomputation.
 - **Storage adapters** (local file, browser storage, server) all run one shared contract suite.
 - **Undo** is tested for every kind of data an action touches.
@@ -268,6 +289,7 @@ Read before adding tests or changing what a test checks.
 - **No hard-coded dates.** A test that hard-coded a date became a time bomb that would fail on its own a few weeks later. Use a fixed clock passed in.
 - **No timing assertions.** Count events instead; timing checks fail on busy CI runners.
 - **Isolation.** Each test gets its own data folder and no fixed port, so the suite can run in parallel.
+- **Speed never costs coverage.** Make the suite faster with parallel workers and cheaper fixtures, never by dropping tests, cases or seeds; that is the owner's decision, recorded in the policy. A cheaper fixture gets its own check: a test database copied from one migrated schema is compared with running every migration.
 - **Run under load.** Run the full suite with parallel workers regularly; some tests only fail when others run beside them. Keep a known-flaky list as backlog debt, not as retries.
 - **Matrix.** CI runs on every target operating system and in at least two timezones from day one. Running only on one OS in UTC hid a whole class of date bugs and Windows path and encoding bugs.
 
@@ -282,10 +304,12 @@ Read when a milestone finishes. Each runs in a fresh session that did not build 
 | New user | After the first usable milestone, then after each interface round | Empty data folder, committed code in a clean worktree, AI off for the first run, every main flow at phone and desktop width |
 | Consistency | After each interface round | Read every template; measure headers, buttons and title sizes on a running copy; list every place a shared pattern is not used |
 | Security and architecture | After the first real milestone, and before anyone else installs the app | Separate reviewers for security and for architecture; each finding confirmed in the code |
+| Simulated user | Once the core works, after each round of fixes, and with the same persona through the interface after each interface round | An invented persona from a seed, a moving clock, invariant checks every simulated day; a second seed and a careless variant; a before-and-after table against the previous run |
 | Feature gap | Once, before 1.0 | Compare with comparable products; record each gap as wanted, rejected (with the reason) or deferred |
 
 - **Say what a pass did not check.** A review report has a coverage table and a "not verified" list. An assistant's walk-through is a heuristic review, not a user study; its recommendations are proposals until the owner has tried them.
 - **Review reports are dated records.** Do not edit the findings afterwards; add a status block at the top as items close. Where a report and the code disagree, the code wins.
+- **Schedule the passes.** An audit, a docs catch-up, a usability review and a test-speed check were each valuable when asked for, and each was asked for ad hoc. A recurring task or a milestone checklist makes them routine.
 - **Fix a broad review serially.** Before fixing, recheck every finding against the latest main, after other sessions have landed. Land the fixes as a stack of small pull requests in order.
 
 ---
@@ -324,12 +348,18 @@ Read before building a package, publishing the repository, or handing the app to
 Read when setting up the project, and when the way of working changes.
 
 - **The owner's copy runs from its own worktree** of merged main, updated by one script ([scripts/run-latest]) that fetches, installs only when the lockfile changed, rebuilds only when the commit changed, and starts the app. One owner ran the app from the checkout builders were rebuilding and saw an old interface against a new backend.
+- **Try every pull request before merging it,** with one command ([scripts/try-pr 106]). One owner merged first and checked after; pull requests landed before their last commit, broke each other once merged, and once brought two migrations with the same number.
+  - The pull request runs from its own worktree on its own port and host name, beside the owner's copy, reusing the installed packages when its lock files are unchanged.
+  - Its data is chosen per run: a fresh copy of the live data made with the store's own consistent backup while the live file is opened read-only (refuse if the copy would be the live file), an empty store for first-run checks, or a seeded test dataset.
+  - The running copy says what it is in the terminal, in its health endpoint and on every screen, and the terminal summarises the pull request (title, files and screens changed, API or migration touched).
+  - Keys restart it on new commits or take a fresh copy of the data; several pull requests can run side by side; folders of merged pull requests are removed by themselves.
 - **One launcher.** A single documented command starts the development app, and it assumes neither one operating-system user nor a package-manager service.
 - **Check the pull request is still open before pushing to its branch.** Commits pushed after a squash merge never reach main.
 - **Unattended work** (overnight, while the owner is away) is a stack of small pull requests with a note to merge them in order. Items that need the owner's decision go on a side branch that can be skipped, and the report lists what was deliberately not built. Cluide's Guide 11 covers landing a stack.
 - **Plan first for named risky paths:** [the domain core, the server, migrations, storage, any change across several files]. Typos, translations and documentation edits need no plan.
 - **The backlog is typed** (`[bug]`, `[feature]`, `[decision]`, `[debt]`, `[check]`), one idea per entry. Closed entries move to a closed file; a "won't fix" says what would reopen it. Search the closed file before adding an entry.
-- **Decisions record the options rejected** and the condition that would reopen them. Rejected features are not proposed again.
+- **Decisions record the options rejected** and the condition that would reopen them. Rejected features are not proposed again. Each new decision goes into the policy in the same pull request, with its date and who decided; a rule the assistant proposed stays marked as pending until the owner accepts it (Cluide's Guide 16, *Mark the rules nobody decided*).
+- **Define done for features that reach outside** (a price feed, a bank format, a login provider): which source, what the screen shows, and what happens when the source is down. One price feature was built as statement imports while the owner expected live prices.
 - **Memory notes** are written as a rule with a dated reason and a line on how to apply it, so a later session can tell whether it still holds.
 - **The policy file holds rules, not status.** One project's policy grew 2.6 times in five weeks to 50 KB, past the size one assistant loads by default, and almost half of it was a migration changelog. Keep status in `docs/`, keep a size budget, prune when a rule is enforced by a test, and give each rule the incident it came from so it can be retired.
 - **Feedback rounds.** The owner tries the app and sends one batch of feedback; the session sorts it into one-offs and patterns (§1, Phase 3), fixes it, then updates the user guide and changelog in the same round.
