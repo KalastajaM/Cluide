@@ -58,6 +58,15 @@ After the assistant produces something, asking "what assumptions did you make th
 **Chain tasks, don't stack them.**
 A → review → B → review → C produces better results than one giant prompt with 10 requirements. Each handoff is a chance to verify and course-correct. Stacked prompts compound errors; chained tasks catch them early.
 
+**Say whether a message is a question or a request.**
+"Should it be possible to run this now?" can be a question or a feature request, and an assistant that answers it as a question leaves the feature unbuilt; one owner asked hours later whether it had been done. Say "question only" or "build it", or put a line in the shared policy telling the assistant to treat "should it …?" and "can we …?" as candidate requests and confirm which they are.
+
+**Keep your input apart from your decision.**
+When the assistant asks for something it needs (a file, a fact), supplying it is not a decision to proceed, and answering a question is not approval of the plan around it. Ask the assistant to say which of the two it wants. "I thought you asked me for the export, not that you asked me to decide" is what it sounds like when they get mixed up. [Guide 32](./32_ACTION_AUTHORITY.md) has the proposal contract.
+
+**Give "continue" a scope when several threads run.**
+A bare "continue" lets the assistant choose the next step and leaves no record of why. "Continue with the next slice; stop before anything that changes stored data" keeps the choice reviewable.
+
 **Make incremental improvements and use the output immediately.**
 Don't spend weeks perfecting your setup before actually using it. Build something minimal, use it on a real task, and improve from there. The fastest way to learn what's missing is to work with what you have.
 
@@ -182,3 +191,5 @@ A setup that grows without pruning becomes a liability. These practices keep thi
 20. Open a file before citing it — never attribute content you haven't read this session
 21. One folder per tracked entity, the same artifact set in each, indexed by a central tracker
 22. Give inbound material one intake folder and keep it empty: file by content rather than filename, propose destinations before moving, archive rather than delete
+23. Say whether a message is a question or a request; keep supplying input apart from deciding
+24. Give "continue" a scope when several threads run

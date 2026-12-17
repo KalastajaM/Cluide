@@ -15,6 +15,7 @@ Work in the order set out in `docs/APP_REFERENCE.md` §1. Before changing an int
 
 - Phases run in order, each closed by its gate: spec, design, foundation, milestones, release. No screen is coded before its design is chosen, and no second screen is built before the shared components and guard tests exist.
 - The spec maps every input to the outputs it changes; an input that changes nothing is not built. For each thing the user creates, the spec says whether it can be saved, deleted, exported, imported, shared, reported or printed.
+- When the domain is the hard part, the core (API, command line, assistant tools) may come first, per `docs/APP_REFERENCE.md` §1; the main screens are still drawn before the API is called stable.
 - One design direction is chosen before code, with the hard cases drawn (longest language, long names, empty, error, phone, dark). The handoff to the builder is defined and tested on one screen first.
 - Owner feedback is sorted before fixing: a one-off is fixed in place; a pattern (anything that could recur on another page) is fixed in the component or rule, applied app-wide, and added here. A correction given twice is a rule.
 - A procedure handed to the owner has been run once, as written, with the expected output of each step.
@@ -43,7 +44,8 @@ Work in the order set out in `docs/APP_REFERENCE.md` §1. Before changing an int
 ### Architecture
 
 - Layers: [web / api] → services → data. Services know nothing about HTTP or templates. Every user action is one service function that the web routes and the API both call; no logic is written twice.
-- Every action available in the interface is also available in the API. A parity test checks it.
+- Every client (interface, command line, assistant tools) goes through the API; none opens the data store, and none gets an endpoint of its own. Parity is tested both ways: every interface action has an endpoint, and every endpoint is in each client or listed as excluded with a reason.
+- The API returns states and errors as a stable code with its parameters as data, beside any English text, so each client words them itself.
 - Logic never reads the clock or generates ids; callers pass `now` and the id source in. Money and other exact quantities are stored and summed as integers in their smallest unit.
 - A save is committed before the response is sent. Caches are cleared after the commit, not before.
 - Slow work (AI calls, imports, file parsing, downloads) never runs inside a request. It runs as a background job with a visible status; the worker catches and logs every error and keeps running.
@@ -65,6 +67,7 @@ Work in the order set out in `docs/APP_REFERENCE.md` §1. Before changing an int
 - Tests assert behaviour or parsed structure, not slices of raw markup or CSS.
 - Tests contain no hard-coded dates and no timing assertions; CI runs in [two] timezones and on every target OS.
 - Allow-lists in guard tests may only shrink; the test pins their size.
+- Speed never costs coverage: dropping tests, cases or seeds is the owner's decision, recorded here.
 - When a test asserted the wrong behaviour, fix it and say so in the report. Never weaken a test to make a change pass without saying why.
 
 ### Hosting and personal data
@@ -79,6 +82,7 @@ Delete this section if the app only ever runs on its user's own machine.
 ### Working alongside other sessions
 
 - One writing session per worktree and branch; this checkout is [read-only / the merge point]. Never `git stash` or `git reset` a shared index.
+- Every pull request is tried in the running app before it is merged, with [scripts/try-pr N], on a copy of the data, an empty store or a seeded dataset; never on the live data.
 - Before building a feature, check what other sessions are doing and what landed since you started. Before pushing to a PR branch, check the PR is still open.
 - The owner runs the app from a separate worktree of merged main via [scripts/run-latest]; no session works there. Port [8000] belongs to it; previews use other ports and a different host name, and are stopped when the session ends.
 - Backlog entries are typed ([bug / feature / decision / debt]), one idea each. A settled decision records the options rejected and what would reopen it; do not re-propose a rejected option.

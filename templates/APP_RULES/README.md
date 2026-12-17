@@ -1,6 +1,6 @@
 # App Rules: Building an App Over Many Sessions
 
-> An order of work and a set of starting rules for an app that other people will use, built with an assistant doing most of the typing. They come from the fixes four such projects kept making: a household planner built over about 40 sessions (the case in [Guide 36](../../36_MULTI_SESSION_APPS.md)), a budgeting app with over a thousand commits and an 819-line policy file, a document archive taken to a public release, and a regulatory checklist tool built in one 30-message chat. Most of the last-mile tweaking in those projects came from two causes. Work was done out of order: code before a design, a design before the spec, a design system extracted after the pages had drifted. And the same correction was given page by page instead of once, as a rule. The build sequence addresses the first, the rules the second.
+> An order of work and a set of starting rules for an app that other people will use, built with an assistant doing most of the typing. They come from the fixes five such projects kept making: a household planner built over about 40 sessions (the first case in [Guide 36](../../36_MULTI_SESSION_APPS.md)), a budgeting app with over a thousand commits and an 819-line policy file, a document archive taken to a public release, a regulatory checklist tool built in one 30-message chat, and a later budgeting app built core first over about 110 pull requests (the second case in Guide 36). Most of the last-mile tweaking in those projects came from two causes. Work was done out of order: code before a design, a design before the spec, a design system extracted after the pages had drifted. And the same correction was given page by page instead of once, as a rule. The build sequence addresses the first, the rules the second.
 
 ## What is in this folder
 
@@ -27,7 +27,7 @@ The steps follow the phases in `APP_REFERENCE.md` §1.
 
 They are not a style guide or a stack choice. They name what to decide and what to enforce, not which framework, colours or fonts to use. Bracketed values are examples from these projects; replace them with yours.
 
-They are also not complete. They cover what went wrong in four projects. Treat them as a floor, and add the rules your own projects earn.
+They are also not complete. They cover what went wrong in five projects. Treat them as a floor, and add the rules your own projects earn.
 
 ## Giving this to an assistant
 
